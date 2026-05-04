@@ -61,4 +61,18 @@ class AuthController extends Controller
 
         return redirect()->route('login');
     }
+
+    public function clearCache()
+    {
+        if (Auth::user()->email !== 'admin@gmail.com') {
+            abort(403);
+        }
+
+        \Illuminate\Support\Facades\Artisan::call('view:clear');
+        \Illuminate\Support\Facades\Artisan::call('cache:clear');
+        \Illuminate\Support\Facades\Artisan::call('route:clear');
+        \Illuminate\Support\Facades\Artisan::call('config:clear');
+
+        return back()->with('success', 'System cache cleared successfully! The UI should now be up to date.');
+    }
 }

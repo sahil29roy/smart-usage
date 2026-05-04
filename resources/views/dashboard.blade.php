@@ -28,84 +28,70 @@
 </div>
 @endif
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
     <!-- Total Water -->
-    <div class="bg-card border border-border rounded-xl shadow-sm p-6 border-l-4 border-l-water hover:shadow-md transition-shadow">
-        <div class="flex items-center">
-            <div class="p-3 rounded-full bg-water/10 text-water mr-4">
+    <div class="bg-card border border-border/60 rounded-2xl shadow-sm p-6 relative overflow-hidden group hover:shadow-md transition-all duration-300">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-water/5 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+        <div class="flex items-center relative z-10">
+            <div class="p-3 rounded-xl bg-water/10 text-water mr-4">
                 <i class="fa-solid fa-droplet text-xl w-6 text-center"></i>
             </div>
             <div>
-                <p class="text-sm text-muted-foreground font-medium uppercase tracking-wider">Total Water</p>
-                <p class="text-2xl font-bold text-foreground">{{ number_format($totalWater, 2) }} L</p>
+                <p class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mb-1">Total Water</p>
+                <p class="text-3xl font-extrabold text-foreground">{{ number_format($totalWater, 2) }} <span class="text-sm font-medium text-muted-foreground">L</span></p>
             </div>
         </div>
     </div>
     
     <!-- Total Electricity -->
-    <div class="bg-card border border-border rounded-xl shadow-sm p-6 border-l-4 border-l-electricity hover:shadow-md transition-shadow">
-        <div class="flex items-center">
-            <div class="p-3 rounded-full bg-electricity/10 text-electricity mr-4">
+    <div class="bg-card border border-border/60 rounded-2xl shadow-sm p-6 relative overflow-hidden group hover:shadow-md transition-all duration-300">
+        <div class="absolute top-0 right-0 w-24 h-24 bg-electricity/5 rounded-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+        <div class="flex items-center relative z-10">
+            <div class="p-3 rounded-xl bg-electricity/10 text-electricity mr-4">
                 <i class="fa-solid fa-bolt text-xl w-6 text-center"></i>
             </div>
             <div>
-                <p class="text-sm text-muted-foreground font-medium uppercase tracking-wider">Total Electricity</p>
-                <p class="text-2xl font-bold text-foreground">{{ number_format($totalElectricity, 2) }} kWh</p>
+                <p class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest mb-1">Total Electricity</p>
+                <p class="text-3xl font-extrabold text-foreground">{{ number_format($totalElectricity, 2) }} <span class="text-sm font-medium text-muted-foreground">kWh</span></p>
             </div>
         </div>
     </div>
 
-    <!-- Today vs Yday Water -->
-    <div class="bg-card border border-border rounded-xl shadow-sm p-6 border-l-4 border-l-water/50 hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-muted-foreground font-medium uppercase tracking-wider">Water Today</p>
-                <p class="text-xl font-bold text-foreground">{{ number_format($todayWater, 2) }} L</p>
-            </div>
-            <div class="text-right">
-                <p class="text-xs text-muted-foreground mb-1">Yesterday: {{ number_format($yesterdayWater, 2) }}</p>
-                @if($todayWater > $yesterdayWater)
-                    <span class="text-destructive text-sm font-medium"><i class="fa-solid fa-arrow-up border border-destructive/20 rounded-full pb-0.5 pt-0.5 pl-1 pr-1"></i> {{ $yesterdayWater > 0 ? round((($todayWater - $yesterdayWater) / $yesterdayWater) * 100) : 100 }}%</span>
-                @else
-                    <span class="text-secondary text-sm font-medium"><i class="fa-solid fa-arrow-down border border-secondary/20 rounded-full pb-0.5 pt-0.5 pl-1 pr-1"></i> decrease</span>
-                @endif
-            </div>
+    <!-- Water Consumption Status -->
+    <div class="bg-card border border-border/60 rounded-2xl shadow-sm p-6 hover:shadow-md transition-all duration-300">
+        <div class="flex items-center justify-between mb-4">
+            <p class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Water Today</p>
+            @if($todayWater > $yesterdayWater)
+                <span class="flex items-center px-2 py-1 rounded-full bg-destructive/10 text-destructive text-[10px] font-bold">
+                    <i class="fa-solid fa-arrow-up mr-1"></i> {{ $yesterdayWater > 0 ? round((($todayWater - $yesterdayWater) / $yesterdayWater) * 100) : 100 }}%
+                </span>
+            @else
+                <span class="flex items-center px-2 py-1 rounded-full bg-secondary/10 text-secondary text-[10px] font-bold">
+                    <i class="fa-solid fa-arrow-down mr-1"></i> Efficiency
+                </span>
+            @endif
         </div>
+        <p class="text-2xl font-extrabold text-foreground">{{ number_format($todayWater, 2) }} <span class="text-xs font-medium text-muted-foreground">L</span></p>
+        <p class="text-[10px] text-muted-foreground mt-2 font-medium">Yesterday: {{ number_format($yesterdayWater, 2) }} L</p>
     </div>
 
-    <!-- Today vs Yday Elec -->
-    <div class="bg-card border border-border rounded-xl shadow-sm p-6 border-l-4 border-l-electricity/50 hover:shadow-md transition-shadow">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-sm text-muted-foreground font-medium uppercase tracking-wider">Elec Today</p>
-                <p class="text-xl font-bold text-foreground">{{ number_format($todayElectricity, 2) }} kWh</p>
-            </div>
-            <div class="text-right">
-                <p class="text-xs text-muted-foreground mb-1">Yesterday: {{ number_format($yesterdayElectricity, 2) }}</p>
-                @if($todayElectricity > $yesterdayElectricity)
-                    <span class="text-destructive text-sm font-medium"><i class="fa-solid fa-arrow-up border border-destructive/20 rounded-full pb-0.5 pt-0.5 pl-1 pr-1"></i> increase</span>
-                @else
-                    <span class="text-secondary text-sm font-medium"><i class="fa-solid fa-arrow-down border border-secondary/20 rounded-full pb-0.5 pt-0.5 pl-1 pr-1"></i> decrease</span>
-                @endif
-            </div>
+    <!-- Electricity Consumption Status -->
+    <div class="bg-card border border-border/60 rounded-2xl shadow-sm p-6 hover:shadow-md transition-all duration-300">
+        <div class="flex items-center justify-between mb-4">
+            <p class="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Elec Today</p>
+            @if($todayElectricity > $yesterdayElectricity)
+                <span class="flex items-center px-2 py-1 rounded-full bg-destructive/10 text-destructive text-[10px] font-bold">
+                    <i class="fa-solid fa-arrow-up mr-1"></i> Up
+                </span>
+            @else
+                <span class="flex items-center px-2 py-1 rounded-full bg-secondary/10 text-secondary text-[10px] font-bold">
+                    <i class="fa-solid fa-arrow-down mr-1"></i> Down
+                </span>
+            @endif
         </div>
+        <p class="text-2xl font-extrabold text-foreground">{{ number_format($todayElectricity, 2) }} <span class="text-xs font-medium text-muted-foreground">kWh</span></p>
+        <p class="text-[10px] text-muted-foreground mt-2 font-medium">Yesterday: {{ number_format($yesterdayElectricity, 2) }} kWh</p>
     </div>
-    
-    <!-- Top Consuming Device -->
-    @if(isset($highestDevice) && $highestDevice)
-    <div class="bg-card border border-border rounded-xl shadow-sm p-6 border-l-4 border-l-yellow-500 hover:shadow-md transition-shadow">
-        <div class="flex items-center">
-            <div class="p-3 rounded-full bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 mr-4">
-                <i class="fa-solid fa-trophy text-xl w-6 text-center"></i>
-            </div>
-            <div class="overflow-hidden">
-                <p class="text-sm text-muted-foreground font-medium uppercase tracking-wider">Top Device</p>
-                <p class="text-[1.15rem] leading-tight mt-1 font-bold text-foreground truncate" title="{{ $highestDevice->device }}">{{ $highestDevice->device }}</p>
-                <p class="text-xs text-muted-foreground mt-1">{{ number_format($highestDevice->total_usage, 2) }} {{ $highestDevice->type == 'water' ? 'L' : 'kWh' }}</p>
-            </div>
-        </div>
-    </div>
-    @endif
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
@@ -122,6 +108,62 @@
     </div>
 </div>
 
+@if(Auth::user()->email === 'admin@gmail.com')
+<div class="mt-12 bg-card border border-border/60 rounded-3xl shadow-lg p-8 transition-all duration-300">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h3 class="text-xl font-extrabold tracking-tight">System User Overview</h3>
+            <p class="text-xs text-muted-foreground mt-1">Summary of consumption across all registered users.</p>
+        </div>
+        <div class="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center">
+            <i class="fa-solid fa-users text-primary"></i>
+        </div>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="text-[10px] text-muted-foreground/60 uppercase font-extrabold tracking-widest border-b border-border/40">
+                    <th class="pb-4">User</th>
+                    <th class="pb-4">Email</th>
+                    <th class="pb-4 text-right">Total Usage</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-border/20">
+                @foreach(\App\Models\User::withSum('usages', 'usage')->get() as $user)
+                    <tr class="group hover:bg-muted/30 transition-all duration-200">
+                        <td class="py-5">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center mr-3 text-[10px] font-bold text-primary">
+                                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                                </div>
+                                <span class="font-bold text-foreground/80 group-hover:text-primary transition-colors">{{ $user->name }}</span>
+                            </div>
+                        </td>
+                        <td class="py-5 text-muted-foreground text-xs font-medium">{{ $user->email }}</td>
+                        <td class="py-5 text-right font-extrabold tabular-nums">
+                            <span class="text-base text-foreground">{{ number_format($user->usages_sum_usage ?? 0, 2) }}</span>
+                            <span class="text-[10px] font-bold text-muted-foreground uppercase ml-1 tracking-widest">Units</span>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
+
+@if(Auth::user()->email === 'admin@gmail.com')
+<div class="mt-8 flex justify-end">
+    <form action="{{ route('admin.clear-cache') }}" method="POST">
+        @csrf
+        <button type="submit" class="inline-flex items-center space-x-2 px-4 py-2 bg-muted text-muted-foreground hover:bg-muted/80 rounded-xl text-xs font-bold transition-all active:scale-95 border border-border/60">
+            <i class="fa-solid fa-broom"></i>
+            <span>Refresh System Cache</span>
+        </button>
+    </form>
+</div>
+@endif
 @endsection
 
 @push('scripts')

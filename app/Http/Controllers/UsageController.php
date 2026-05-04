@@ -11,6 +11,9 @@ class UsageController extends Controller
 {
     private function baseQuery()
     {
+        if (Auth::check() && Auth::user()->email === 'admin@gmail.com') {
+            return Usage::query();
+        }
         return Usage::where('user_id', Auth::id());
     }
 
@@ -107,6 +110,7 @@ class UsageController extends Controller
             'device' => 'required|string|max:255',
             'type' => 'required|in:water,electricity',
             'usage' => 'required|numeric|min:0',
+            'period' => 'required|in:daily,weekly,monthly,yearly',
         ]);
 
         $data['user_id'] = Auth::id();
@@ -119,7 +123,7 @@ class UsageController extends Controller
     public function history(Request $request)
     {
         $period = $request->query('period', 'all');
-        $query = $this->baseQuery();
+        $query = $this->baseQuery()->with('user')->orderBy('created_at', 'desc');
 
         if ($period === 'day') {
             $query->whereDate('created_at', Carbon::today());

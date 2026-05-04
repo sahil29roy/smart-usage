@@ -12,9 +12,13 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UsageController;
 use App\Http\Controllers\ProfileController;
 
+// Landing / Login
+Route::get('/', function () {
+    return auth()->check() ? redirect()->route('dashboard') : view('auth.login');
+})->name('login');
+
 // Auth routes (Guest only)
 Route::middleware('guest')->group(function () {
-    Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
     
     Route::get('/signup', [AuthController::class, 'showSignupForm'])->name('signup');
@@ -40,4 +44,7 @@ Route::middleware('auth')->group(function () {
     
     Route::get('/analytics', [UsageController::class, 'analytics'])->name('analytics');
     Route::get('/alerts', [UsageController::class, 'alerts'])->name('alerts');
+
+    // Admin
+    Route::post('/admin/clear-cache', [AuthController::class, 'clearCache'])->name('admin.clear-cache');
 });

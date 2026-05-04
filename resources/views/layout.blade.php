@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>smart-usage</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <!-- Tailwind CDN config -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -11,6 +16,9 @@
         darkMode: 'class',
         theme: {
           extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+            },
             colors: {
               border: "hsl(var(--border))",
               input: "hsl(var(--input))",
@@ -37,6 +45,10 @@
                 DEFAULT: "hsl(var(--accent))",
                 foreground: "hsl(var(--accent-foreground))",
               },
+              destructive: {
+                DEFAULT: "hsl(var(--destructive))",
+                foreground: "hsl(var(--destructive-foreground))",
+              },
               water: "hsl(var(--water))",
               electricity: "hsl(var(--electricity))"
             },
@@ -53,46 +65,60 @@
       @layer base {
         :root {
           --background: 0 0% 100%;
-          --foreground: 222.2 84% 4.9%;
+          --foreground: 224 71.4% 4.1%;
           --card: 0 0% 100%;
-          --card-foreground: 222.2 84% 4.9%;
+          --card-foreground: 224 71.4% 4.1%;
+          --popover: 0 0% 100%;
+          --popover-foreground: 224 71.4% 4.1%;
           --primary: 221.2 83.2% 53.3%;
           --primary-foreground: 210 40% 98%;
-          --secondary: 142.1 76.2% 36.3%; /* Eco green */
-          --secondary-foreground: 355.7 100% 97.3%;
-          --muted: 210 40% 96.1%;
-          --muted-foreground: 215.4 16.3% 46.9%;
-          --accent: 210 40% 96.1%;
-          --accent-foreground: 222.2 47.4% 11.2%;
+          --secondary: 210 40% 96.1%;
+          --secondary-foreground: 222.2 47.4% 11.2%;
+          --muted: 220 14.3% 95.9%;
+          --muted-foreground: 220 8.9% 46.1%;
+          --accent: 220 14.3% 95.9%;
+          --accent-foreground: 220.9 39.3% 11%;
+          --destructive: 0 84.2% 60.2%;
+          --destructive-foreground: 210 20% 98%;
           --border: 214.3 31.8% 91.4%;
           --input: 214.3 31.8% 91.4%;
           --ring: 221.2 83.2% 53.3%;
-          --radius: 0.5rem;
+          --radius: 0.75rem;
           --water: 217 91% 60%;
-          --electricity: 142 71% 45%; /* Eco green for electricity */
+          --electricity: 142 71% 45%;
         }
         .dark {
-          --background: 222.2 84% 4.9%;
-          --foreground: 210 40% 98%;
-          --card: 222.2 84% 4.9%;
-          --card-foreground: 210 40% 98%;
+          --background: 224 71.4% 4.1%;
+          --foreground: 210 20% 98%;
+          --card: 224 71.4% 4.1%;
+          --card-foreground: 210 20% 98%;
+          --popover: 224 71.4% 4.1%;
+          --popover-foreground: 210 20% 98%;
           --primary: 217.2 91.2% 59.8%;
           --primary-foreground: 222.2 47.4% 11.2%;
-          --secondary: 142.1 70.6% 45.3%;
-          --secondary-foreground: 144.9 80.4% 10%;
+          --secondary: 217.2 32.6% 17.5%;
+          --secondary-foreground: 210 40% 98%;
           --muted: 217.2 32.6% 17.5%;
           --muted-foreground: 215 20.2% 65.1%;
           --accent: 217.2 32.6% 17.5%;
           --accent-foreground: 210 40% 98%;
+          --destructive: 0 62.8% 30.6%;
+          --destructive-foreground: 210 40% 98%;
           --border: 217.2 32.6% 17.5%;
           --input: 217.2 32.6% 17.5%;
           --ring: 224.3 76.3% 48%;
         }
       }
       @layer base {
+        * {
+          @apply border-border;
+        }
         body {
           @apply bg-background text-foreground;
         }
+      }
+      .glass {
+        @apply bg-background/60 backdrop-blur-md border border-border/50;
       }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -102,7 +128,6 @@
         document.documentElement.classList.toggle('dark');
         localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
       }
-      // On page load or when changing themes, best to add inline in `head` to avoid FOUC
       if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark')
       } else {
@@ -110,54 +135,104 @@
       }
     </script>
 </head>
-<body class="flex h-screen overflow-hidden antialiased font-sans">
-    <!-- Sidebar -->
-    <aside class="w-64 bg-card border-r border-border shadow-sm flex mb-0 flex-col transition-colors">
-        <div class="h-16 flex items-center justify-center border-b border-border">
-            <h1 class="text-2xl font-bold text-foreground">
-                <i class="fa-solid fa-leaf text-secondary mr-2"></i>smart-usage
-            </h1>
+<body class="flex h-screen overflow-hidden antialiased font-sans bg-background selection:bg-primary/10 selection:text-primary">
+    <!-- Premium Sidebar -->
+    <aside class="w-64 bg-card border-r border-border shadow-sm flex mb-0 flex-col transition-all duration-300 z-30">
+        <div class="h-16 flex items-center px-6 border-b border-border">
+            <div class="flex items-center space-x-3 group cursor-pointer">
+                <div class="w-8 h-8 bg-primary flex items-center justify-center rounded-lg rotate-3 group-hover:rotate-0 transition-transform duration-300">
+                    <i class="fa-solid fa-leaf text-primary-foreground text-sm"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-foreground">smart-usage</span>
+            </div>
         </div>
-        <nav class="flex-1 p-4 space-y-2">
-            <a href="{{ route('dashboard') }}" class="flex items-center space-x-2 p-2 rounded-md transition-colors {{ request()->routeIs('dashboard') ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
-                <i class="fa-solid fa-chart-line w-5"></i> <span>Dashboard</span>
+        
+        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+            <div class="px-3 mb-4">
+                <p class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Main Menu</p>
+            </div>
+            
+            <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group {{ request()->routeIs('dashboard') ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-semibold' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
+                <i class="fa-solid fa-chart-line w-5 group-hover:scale-110 transition-transform"></i> 
+                <span class="text-sm">Dashboard</span>
             </a>
-            <a href="{{ route('add-usage') }}" class="flex items-center space-x-2 p-2 rounded-md transition-colors {{ request()->routeIs('add-usage') ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
-                <i class="fa-solid fa-plus w-5"></i> <span>Add Usage</span>
+            
+            <a href="{{ route('add-usage') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group {{ request()->routeIs('add-usage') ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-semibold' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
+                <i class="fa-solid fa-plus w-5 group-hover:scale-110 transition-transform"></i> 
+                <span class="text-sm">Add Usage</span>
             </a>
-            <a href="{{ route('history') }}" class="flex items-center space-x-2 p-2 rounded-md transition-colors {{ request()->routeIs('history') ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
-                <i class="fa-solid fa-table-list w-5"></i> <span>History</span>
+            
+            <a href="{{ route('history') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group {{ request()->routeIs('history') ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-semibold' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
+                <i class="fa-solid fa-table-list w-5 group-hover:scale-110 transition-transform"></i> 
+                <span class="text-sm">History</span>
             </a>
-            <a href="{{ route('analytics') }}" class="flex items-center space-x-2 p-2 rounded-md transition-colors {{ request()->routeIs('analytics') ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
-                <i class="fa-solid fa-chart-pie w-5"></i> <span>Analytics</span>
+            
+            <a href="{{ route('analytics') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group {{ request()->routeIs('analytics') ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-semibold' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
+                <i class="fa-solid fa-chart-pie w-5 group-hover:scale-110 transition-transform"></i> 
+                <span class="text-sm">Analytics</span>
             </a>
-            <a href="{{ route('alerts') }}" class="flex items-center space-x-2 p-2 rounded-md transition-colors {{ request()->routeIs('alerts') ? 'bg-primary/10 text-primary font-medium' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
-                <i class="fa-solid fa-bell w-5"></i> <span>Alerts</span>
+            
+            <a href="{{ route('alerts') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group {{ request()->routeIs('alerts') ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-semibold' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground' }}">
+                <i class="fa-solid fa-bell w-5 group-hover:scale-110 transition-transform"></i> 
+                <span class="text-sm">Alerts</span>
             </a>
+
+            @if(Auth::check() && Auth::user()->email === 'admin@gmail.com')
+            <div class="pt-6 px-3 mb-2">
+                <p class="text-[10px] font-bold text-primary uppercase tracking-widest">System Admin</p>
+            </div>
+            <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group text-muted-foreground hover:bg-primary/5 hover:text-primary border border-transparent hover:border-primary/20">
+                <i class="fa-solid fa-users-gear w-5 group-hover:scale-110 transition-transform"></i> 
+                <span class="text-sm font-bold">User Management</span>
+            </a>
+            <a href="{{ route('history') }}" class="flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group text-muted-foreground hover:bg-primary/5 hover:text-primary border border-transparent hover:border-primary/20">
+                <i class="fa-solid fa-database w-5 group-hover:scale-110 transition-transform"></i> 
+                <span class="text-sm font-bold">Global Logs</span>
+            </a>
+            @endif
         </nav>
+
         <div class="p-4 border-t border-border">
+            <div class="bg-muted/50 rounded-2xl p-4 mb-4">
+                <p class="text-xs font-semibold text-foreground/80 mb-1">Eco Tip</p>
+                <p class="text-[10px] text-muted-foreground leading-relaxed">Lowering your thermostat by 1°C can save up to 10% on your energy bill.</p>
+            </div>
+            
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="w-full flex items-center justify-center space-x-2 p-2 text-destructive hover:bg-destructive/10 rounded-md transition-colors">
+                <button type="submit" class="w-full flex items-center justify-center space-x-2 p-2.5 text-sm font-bold text-destructive hover:bg-destructive/10 rounded-xl transition-all active:scale-[0.98]">
                     <i class="fa-solid fa-sign-out-alt"></i> <span>Logout</span>
                 </button>
             </form>
         </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-background">
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+        <!-- Background Decoration -->
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -z-10 -mr-64 -mt-64"></div>
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-secondary/5 rounded-full blur-[100px] -z-10 -ml-48 -mb-48"></div>
+
         <!-- Top Navbar -->
-        <header class="h-16 bg-card shadow-sm flex items-center justify-between px-6 border-b border-border transition-colors">
-            <h2 class="text-xl font-semibold text-foreground">@yield('header')</h2>
+        <header class="h-16 bg-card/80 backdrop-blur-md flex items-center justify-between px-8 border-b border-border z-20 sticky top-0 transition-colors">
             <div class="flex items-center space-x-4">
-                <button onclick="toggleDarkMode()" class="text-muted-foreground hover:text-foreground p-2 rounded-md hover:bg-accent transition-colors focus:outline-none">
+                <h2 class="text-lg font-bold tracking-tight text-foreground">@yield('header')</h2>
+            </div>
+            
+            <div class="flex items-center space-x-6">
+                <button onclick="toggleDarkMode()" class="text-muted-foreground hover:text-foreground p-2.5 rounded-xl hover:bg-accent transition-all focus:outline-none active:scale-95">
                     <i class="fa-solid fa-cloud-moon text-lg"></i>
                 </button>
-                <a href="{{ route('profile') }}" class="flex items-center space-x-2 text-muted-foreground hover:text-foreground transition-colors group">
-                    <span class="text-sm font-medium">{{ Auth::check() ? Auth::user()->name : 'Guest' }}</span>
-                    <div class="h-8 w-8 bg-muted rounded-full flex items-center justify-center border border-border group-hover:border-primary transition-colors">
-                        <i class="fa-solid fa-user"></i>
+                
+                <div class="h-8 w-px bg-border/60 mx-2"></div>
+                
+                <a href="{{ route('profile') }}" class="flex items-center space-x-3 group transition-all">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold text-foreground leading-none mb-1 group-hover:text-primary transition-colors">{{ Auth::check() ? Auth::user()->name : 'Guest' }}</p>
+                        <p class="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">Premium User</p>
+                    </div>
+                    <div class="h-10 w-10 bg-primary/10 rounded-xl flex items-center justify-center border border-primary/20 group-hover:border-primary group-hover:bg-primary transition-all duration-300">
+                        <i class="fa-solid fa-user text-primary group-hover:text-primary-foreground"></i>
                     </div>
                 </a>
             </div>

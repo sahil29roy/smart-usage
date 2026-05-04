@@ -9,7 +9,7 @@ class Usage extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['device', 'type', 'usage', 'user_id'];
+    protected $fillable = ['device', 'type', 'usage', 'user_id', 'period'];
 
     public function user()
     {
